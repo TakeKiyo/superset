@@ -26,7 +26,7 @@ from flask import current_app as app, has_request_context, url_for
 from flask_appbuilder import Model
 from flask_appbuilder.models.decorators import renders
 from flask_appbuilder.security.sqla.models import User
-from markupsafe import escape, Markup
+from markupsafe import Markup
 from sqlalchemy import (
     Boolean,
     Column,
@@ -283,17 +283,15 @@ class Dashboard(CoreDashboard, SoftDeleteMixin, AuditMixinNullable, ImportExport
 
     @renders("dashboard_title")
     def dashboard_link(self) -> Markup:
-        title = escape(self.dashboard_title or "<empty>")
+        title = self.dashboard_title or "<empty>"
         # FAB list view renders this raw HTML; use url_for so Flask prepends
         # SCRIPT_NAME (the application_root) and the row link works under
         # subdirectory deployments. `Dashboard.url` itself stays router-
         # relative so frontend callers can apply ensureAppRoot exactly once.
-        # url_for percent-encodes the user-controlled slug path param; escape
-        # the result before Markup-marking for HTML attribute defence-in-depth.
-        href = escape(
-            url_for("Superset.dashboard", dashboard_id_or_slug=self.slug or self.id)
-        )
-        return Markup(f'<a href="{href}">{title}</a>')
+        # url_for percent-encodes the user-controlled slug path param; Markup.format
+        # escapes it again for HTML attribute defence-in-depth.
+        href = url_for("Superset.dashboard", dashboard_id_or_slug=self.slug or self.id)
+        return Markup('<a href="{}">{}</a>').format(href, title)
 
     @property
     def digest(self) -> str | None:
