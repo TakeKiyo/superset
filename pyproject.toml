@@ -481,6 +481,12 @@ section-order = [
     "local-folder"
 ]
 
+[tool.ruff.lint.flake8-bandit]
+# nh3.clean() sanitises HTML, so its return value is trusted markup. Declaring it
+# here keeps S704 enforcing that Markup() at such sites wraps the sanitiser call
+# itself: dropping the nh3.clean() call re-triggers the rule.
+allowed-markup-calls = ["nh3.clean"]
+
 [tool.ruff.lint.flake8-tidy-imports]
 banned-api = { json = { msg = "Use superset.utils.json instead" }, simplejson = { msg = "Use superset.utils.json instead" } }
 
