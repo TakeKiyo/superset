@@ -27,9 +27,9 @@ def test_dashboard_link_escapes_slug(app_context: None) -> None:
 
     The slug can carry markup via the import path (which does not run the REST
     API's slug sanitization), so the rendered FAB list-view link must escape it.
-    `url_for` percent-encodes path params and `escape()` HTML-encodes the
-    result before Markup-marking; the rendered link must contain neither the
-    raw injected script tag nor an unescaped attribute breakout.
+    `url_for` percent-encodes path params and `Markup.format` HTML-encodes
+    the interpolated href; the rendered link must contain neither the raw
+    injected script tag nor an unescaped attribute breakout.
     """
     dash = Dashboard()
     dash.id = 1
@@ -45,6 +45,20 @@ def test_dashboard_link_escapes_slug(app_context: None) -> None:
     # The legitimate anchor markup is still present.
     assert link.startswith("<a href=")
     assert "My Dashboard" in link
+
+
+def test_dashboard_link_escapes_title(app_context: None) -> None:
+    """dashboard_link must HTML-escape the user-controlled dashboard title."""
+    dash = Dashboard()
+    dash.id = 1
+    dash.dashboard_title = "<script>x</script>"
+    dash.slug = "sales"
+
+    with current_app.test_request_context("/"):
+        link = str(dash.dashboard_link())
+
+    assert "<script>" not in link
+    assert "&lt;script&gt;x&lt;/script&gt;" in link
 
 
 def test_dashboard_link_renders_plain_slug(app_context: None) -> None:

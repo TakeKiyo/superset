@@ -149,6 +149,19 @@ class TestSlice:
         assert '"onmouseover' not in html
 
 
+def test_slice_link_escapes_name(app_context: None) -> None:
+    """slice_link must HTML-escape the user-controlled chart name."""
+    slc = Slice()
+    slc.id = 1
+    slc.slice_name = "<script>x</script>"
+
+    with current_app.test_request_context("/"):
+        link = str(slc.slice_link)
+
+    assert "<script>" not in link
+    assert "&lt;script&gt;x&lt;/script&gt;" in link
+
+
 def test_thumbnail_url_is_router_relative_at_root(app_context: None) -> None:
     """thumbnail_url uses url_for, so at root it keeps the legacy shape."""
     slc = Slice()

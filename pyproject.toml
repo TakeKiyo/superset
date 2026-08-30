@@ -465,6 +465,10 @@ dummy-variable-rgx = "^(_+|(_+[a-zA-Z0-9_]*[a-zA-Z0-9]+?))$"
 "docker/*" = ["I"]  # Docker config files have non-standard imports that vary by environment
 "superset/db_engine_specs/lib.py" = ["E501"]  # Database config file with long description strings
 
+[tool.ruff.lint.flake8-bandit]
+# nh3.clean returns HTML-sanitized output, so its result is safe to Markup-mark.
+allowed-markup-calls = ["nh3.clean"]
+
 [tool.ruff.lint.isort]
 case-sensitive = false
 combine-as-imports = true

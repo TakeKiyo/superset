@@ -594,7 +594,7 @@ def markdown(raw: str, markup_wrap: bool | None = False) -> str:
         "img": {"src", "alt", "title"},
         "a": {"href", "alt", "title", "target"},
     }
-    safe = md.markdown(
+    rendered = md.markdown(
         raw or "",
         extensions=[
             "markdown.extensions.tables",
@@ -604,10 +604,13 @@ def markdown(raw: str, markup_wrap: bool | None = False) -> str:
     )
     # pylint: disable=no-member
     # nh3 preserves supported link attributes and enforces a safe rel value.
-    safe = nh3.clean(safe, tags=safe_markdown_tags, attributes=safe_markdown_attrs)
+    # Its output is sanitized HTML, so it is Markup-marked as-is rather than
+    # escaped; nh3.clean is declared in ruff's `allowed-markup-calls`.
     if markup_wrap:
-        safe = Markup(safe)
-    return safe
+        return Markup(
+            nh3.clean(rendered, tags=safe_markdown_tags, attributes=safe_markdown_attrs)
+        )
+    return nh3.clean(rendered, tags=safe_markdown_tags, attributes=safe_markdown_attrs)
 
 
 def sanitize_svg_content(svg_content: str) -> str:

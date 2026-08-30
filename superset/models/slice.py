@@ -356,12 +356,12 @@ class Slice(  # pylint: disable=too-many-public-methods
 
     @property
     def slice_link(self) -> Markup:
-        name = escape(self.chart)
         # FAB list view renders this raw HTML; use url_for so Flask prepends
         # SCRIPT_NAME (the application_root). `Slice.url` itself stays router-
         # relative so frontend callers can apply ensureAppRoot exactly once.
+        # Markup.format escapes both interpolated values.
         href = url_for("ExploreView.root", slice_id=self.id)
-        return Markup(f'<a href="{href}">{name}</a>')
+        return Markup('<a href="{}">{}</a>').format(href, self.chart)
 
     @property
     def icons(self) -> str:
